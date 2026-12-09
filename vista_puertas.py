@@ -202,10 +202,18 @@ def mostrar_asignacion_puertas():
     )
     puertas = pd.read_csv(ruta_datos / "puertas.csv")
 
-    margen_minutos = 10
+    margen_minutos = st.slider(
+        "Margen mínimo entre vuelos en la misma puerta (min)",
+        min_value=0,
+        max_value=30,
+        value=10,
+        step=5,
+    )
+
     resultado = asignar_puertas_hungaro(
         vuelos, puertas, margen_minutos=margen_minutos
     )
+
     tabla = vuelos.merge(resultado, on="id_vuelo", validate="one_to_one")
     tabla = tabla.sort_values(["inicio_ocupacion", "id_vuelo"])
 
