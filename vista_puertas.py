@@ -30,14 +30,7 @@ ESTILOS = """
     margin: 0;
     padding: 0;
 }
-.st-key-vista_puertas .puertas-fecha {
-    color: #b6f1e7;
-    font-size: 0.78rem;
-    font-weight: 650;
-    letter-spacing: 0.11em;
-    margin: 0 0 0.6rem;
-    text-transform: uppercase;
-}
+
 .st-key-vista_puertas .puertas-margen {
     border-left: 2px solid #73d6c6;
     color: #d9e7f2;
@@ -259,7 +252,6 @@ def mostrar_asignacion_puertas():
             f"""
 <header class="puertas-cabecera">
     <div>
-        <p class="puertas-fecha">{periodo}</p>
         <h1>Asignación de puertas</h1>
     </div>
     <div class="puertas-margen">Margen entre vuelos<strong>{margen_minutos} min</strong></div>
