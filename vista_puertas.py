@@ -5,73 +5,6 @@ import streamlit as st
 from algoritmos.asignacion import asignar_puertas_hungaro
 
 
-ESTILOS = """
-<style>
-.st-key-vista_puertas .puertas-cabecera {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 4vw, 2.75rem);
-    border: 1px solid #28485e;
-    border-radius: 1.15rem;
-    color: #f4faff;
-    background:
-        radial-gradient(ellipse at 100% 0%, #145b62 0%, transparent 57%),
-        linear-gradient(125deg, #10243b, #16394e);
-    box-shadow: 0 12px 30px rgba(13, 36, 58, 0.13);
-}
-.st-key-vista_puertas .puertas-cabecera h1 {
-    color: #f4faff;
-    font-size: clamp(1.85rem, 4.6vw, 3.15rem);
-    line-height: 1.1;
-    letter-spacing: -0.045em;
-    margin: 0;
-    padding: 0;
-}
-
-.st-key-vista_puertas .puertas-margen {
-    border-left: 2px solid #73d6c6;
-    color: #d9e7f2;
-    padding: 0.1rem 0 0.1rem 0.85rem;
-    font-size: 0.83rem;
-}
-.st-key-vista_puertas .puertas-margen strong {
-    display: block;
-    color: #f4faff;
-    margin-top: 0.2rem;
-    font-size: 1.3rem;
-}
-.st-key-vista_puertas .puertas-indicadores {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: 0.8rem;
-    margin: 0.4rem 0 0.8rem;
-}
-.st-key-vista_puertas .puertas-indicador {
-    background: #f6f9fc;
-    border: 1px solid #dce5ed;
-    border-radius: 0.85rem;
-    padding: 0.95rem 1.15rem;
-}
-.st-key-vista_puertas .puertas-indicador span {
-    color: #42586c;
-    font-size: 0.84rem;
-}
-.st-key-vista_puertas .puertas-indicador strong {
-    display: block;
-    margin-top: 0.2rem;
-    color: #173a53;
-    font-size: 1.8rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-}
-.st-key-vista_puertas .puertas-indicador .puertas-valor-alerta { color: #a44023; }
-.st-key-vista_puertas .puertas-indicador .puertas-valor-correcto { color: #106457; }
-</style>
-"""
-
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 
@@ -195,6 +128,7 @@ def mostrar_asignacion_puertas():
     )
     puertas = pd.read_csv(ruta_datos / "puertas.csv")
 
+    st.subheader("Asignación de puertas")
     margen_minutos = st.slider(
         "Margen mínimo entre vuelos en la misma puerta (min)",
         min_value=0,
@@ -227,7 +161,6 @@ def mostrar_asignacion_puertas():
     pendientes = len(tabla) - asignados
     total_puertas = len(puertas)
     puertas_utilizadas = tabla["id_puerta"].nunique()
-    clase_pendientes = "puertas-valor-alerta" if pendientes else "puertas-valor-correcto"
 
     columnas = [
         "id_vuelo",
@@ -247,27 +180,13 @@ def mostrar_asignacion_puertas():
     formato_hora = "HH:mm" if jornada_unica else "DD/MM/YYYY HH:mm"
 
     with st.container(key="vista_puertas"):
-        st.markdown(ESTILOS, unsafe_allow_html=True)
-        st.markdown(
-            f"""
-<header class="puertas-cabecera">
-    <div>
-        <h1>Asignación de puertas</h1>
-    </div>
-    <div class="puertas-margen">Margen entre vuelos<strong>{margen_minutos} min</strong></div>
-</header>
-<div class="puertas-indicadores">
-    <div class="puertas-indicador"><span>Vuelos asignados</span><strong>{asignados}</strong></div>
-    <div class="puertas-indicador"><span>Vuelos sin puerta</span>
-        <strong class="{clase_pendientes}">{pendientes}</strong>
-    </div>
-    <div class="puertas-indicador"><span>Puertas utilizadas</span>
-        <strong>{puertas_utilizadas} / {total_puertas}</strong>
-    </div>
-</div>
-""",
-            unsafe_allow_html=True,
-        )
+        col_asignados, col_pendientes, col_puertas = st.columns(3)
+        with col_asignados:
+            st.metric("Vuelos asignados", asignados, border=True)
+        with col_pendientes:
+            st.metric("Vuelos sin puerta", pendientes, border=True)
+        with col_puertas:
+            st.metric("Puertas utilizadas", f"{puertas_utilizadas} / {total_puertas}", border=True)
 
         st.subheader("Plano de puertas")
         mostrar_plano_puertas(vuelos_asignados, puertas)

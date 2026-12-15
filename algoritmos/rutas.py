@@ -1,34 +1,44 @@
+import csv
 import time
+from pathlib import Path
+
+
+METROS_PUERTA_TRAMO = 5
+METROS_ENTRE_TRAMOS = 20
+METROS_ACCESO = 10
+
 
 def crear_grafo():
     grafo = {
-        "Entrada": {
-            "Control": 100},
+        "Entrada": {"Control": 100},
+        "Control": {"Entrada": 100, "Tiendas": 60, "Restaurante": 80},
+        "Tiendas": {"Control": 60, "Restaurante": 50, "T1": 50},
+        "Restaurante": {"Control": 80, "Tiendas": 50, "T2": 40},
+        "T1": {"Tiendas": 50, "T2": 90},
+        "T2": {"Restaurante": 40, "T1": 90},
+    }
 
-        "Control": {
-            "Entrada": 100,
-            "Tiendas": 60,
-            "Restaurante": 80},
+    pasillos = {}
+    archivo = Path(__file__).resolve().parents[1] / "datos" / "puertas.csv"
+    with archivo.open(encoding="utf-8-sig", newline="") as datos:
+        for fila in csv.DictReader(datos):
+            puerta = f"Puerta {fila['id_puerta']}"
+            terminal = fila["terminal"]
+            numero = int(fila["tramo"])
+            pasillo = pasillos.setdefault(terminal, [terminal])
+            while len(pasillo) <= numero:
+                anterior = pasillo[-1]
+                tramo = f"{terminal} - Tramo {len(pasillo)}"
+                metros = METROS_ACCESO if anterior == terminal else METROS_ENTRE_TRAMOS
+                grafo[anterior][tramo] = metros
+                grafo[tramo] = {anterior: metros}
+                pasillo.append(tramo)
 
-        "Tiendas": {
-            "Control": 60,
-            "Puerta A": 50,
-            "Restaurante": 50},
+            tramo = pasillo[numero]
+            grafo[tramo][puerta] = METROS_PUERTA_TRAMO
+            grafo[puerta] = {tramo: METROS_PUERTA_TRAMO}
 
-        "Restaurante": {
-            "Control": 80,
-            "Tiendas": 50,
-            "Puerta B": 40},
-
-        "Puerta A": {
-            "Tiendas": 50,
-            "Puerta B": 90},
-
-        "Puerta B": {
-            "Restaurante": 40,
-            "Puerta A": 90}}
     return grafo
-
 
 
 def dijkstra(grafo, inicio, destino):
@@ -133,7 +143,7 @@ if __name__ == "__main__":
     for lugar in grafo:
         print(lugar, "->", grafo[lugar])
     
-    ruta, distancia = dijkstra(grafo, "Entrada", "Puerta A")
+    ruta, distancia = dijkstra(grafo, "Entrada", "Puerta P01")
 
     print("Ruta mas corta:", ruta)
     print("Distancia total:", distancia, "metros")

@@ -11,6 +11,13 @@ from algoritmos.prioridades import (
 )
 
 
+COLORES_TIPO = {
+    "EMBARQUE": "background-color: rgba(13, 148, 136, 0.22)",
+    "DESEMBARQUE": "background-color: rgba(59, 130, 246, 0.22)",
+    "LIMPIEZA": "background-color: rgba(245, 158, 11, 0.22)",
+}
+
+
 def mostrar_operaciones():
     st.subheader("Priorización de operaciones en tierra")
 
@@ -51,14 +58,20 @@ def mostrar_operaciones():
         st.info("No hay operaciones que cumplan estos filtros.")
     else:
         primera = tabla_filtrada.iloc[0]
-        st.metric(
-            "Primera operación del filtro",
-            f"{primera['tipo_operacion'].capitalize()} · {primera['id_vuelo']}",
-        )
+        with st.container(border=True):
+            st.caption("Primera operación del filtro")
+            st.markdown(
+                f"### {primera['tipo_operacion'].capitalize()} · Vuelo {primera['id_vuelo']}"
+            )
+            st.markdown(
+                f"Inicio previsto **{primera['inicio_programado']:%d/%m %H:%M}** "
+                f"· :green-badge[Prioridad {primera['prioridad']}/10]"
+            )
+
         st.caption(f"{len(tabla_filtrada)} de {len(tabla)} operaciones")
 
         st.dataframe(
-            tabla_filtrada,
+            tabla_filtrada.style.map(COLORES_TIPO.get, subset=["tipo_operacion"]),
             hide_index=True,
             height=360,
             column_order=[
@@ -94,5 +107,15 @@ def mostrar_operaciones():
             "Tiempo_Extraccion_1_Op_us": "Inserción y extracción (µs)",
         })
 
-        st.dataframe(comparativa, hide_index=True)
-        st.caption("La comparación usa todas las operaciones cargadas.")
+        tiempos = comparativa["Orden completo (ms)"]
+        minimo = tiempos.min()
+
+        def resaltar_fila(fila):
+            estilo = "background-color: rgba(13, 148, 136, 0.22)"
+            return [estilo if tiempos[fila.name] == minimo else ""] * len(fila)
+
+        st.dataframe(comparativa.style.apply(resaltar_fila, axis=1), hide_index=True)
+        st.caption(
+            "Se resalta el menor tiempo de ordenación completa "
+            "entre los algoritmos comparados con todas las operaciones cargadas."
+        )
